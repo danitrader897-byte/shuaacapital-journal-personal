@@ -28,7 +28,7 @@ svg{flex:none}
 .deco{position:absolute;right:0;top:0;width:220px;height:80px;pointer-events:none;overflow:hidden}
 .deco i{position:absolute;background:linear-gradient(135deg,#1e40af,#1d2f7d);opacity:.55;transform:skewX(-35deg)}
 [data-theme=light] .deco{display:none}
-.top{display:flex;gap:10px;align-items:center;position:relative;z-index:2}
+.top{display:flex;gap:10px;align-items:center;position:relative;z-index:30}
 .pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:0 12px;height:34px;font-size:12px;font-weight:500;white-space:nowrap}
 .pill.acc{min-width:230px;justify-content:space-between}.pill.acc span{display:flex;gap:8px;align-items:center}
 .pill svg:first-child{color:var(--mut)}
@@ -36,13 +36,14 @@ svg{flex:none}
 .theme{display:flex;gap:8px;align-items:center;padding:0 4px}.theme button{color:var(--mut)}.theme button.on{color:var(--tx)}
 .av{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-weight:600;font-size:12px;display:grid;place-items:center}
 .dw{position:relative}
-.menu{position:absolute;top:40px;right:0;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px;z-index:20;min-width:200px;box-shadow:0 8px 28px #0007}
+.menu{position:absolute;top:40px;right:0;background:var(--card);isolation:isolate;border:1px solid var(--bd);border-radius:8px;padding:6px;z-index:20;min-width:200px;box-shadow:0 8px 28px #0007}
 .dw.l .menu{left:0;right:auto}
 .menu button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:5px;white-space:nowrap;font-size:12px}
 .menu button:hover,.menu button.on{background:var(--hv)}.menu button.on{color:var(--ac)}
+.menu .mr{display:flex;align-items:center;gap:2px}.menu .mr>button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.menu .mr .ic{width:auto;flex:none;padding:8px 9px}.menu .mr .ic:hover{background:rgba(239,68,68,.14)}.menu hr{border:0;border-top:1px solid var(--bd);margin:4px 2px}
 .menu label{display:block;font-size:11px;color:var(--mut);padding:6px 10px 0}
 .menu input{margin:3px 10px 6px;width:calc(100% - 20px)}
-.hello{margin:8px 0 10px 2px;display:flex;gap:10px;align-items:flex-start;position:relative;z-index:2}
+.hello{margin:8px 0 10px 2px;display:flex;gap:10px;align-items:flex-start;position:relative;z-index:1}
 .hello h1{font-size:18px;font-weight:600}.hello p{color:var(--mut);font-size:12px;margin-top:2px}.hello svg{color:var(--ac);margin-top:5px}
 .card{min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:11px 12px;position:relative}
 .g{display:grid;gap:10px;margin-bottom:10px}
@@ -169,7 +170,7 @@ const head=f=>`<tr><th>Date</th><th>Pair</th>${f?'<th>Setup</th>':''}<th>Directi
 function side(){const N=[['dash','home','Dashboard'],['jour','list','Trade Journal'],['ana','bars','Analytics'],['cal','cal','Calendar'],['play','book','Playbook'],['risk','shield','Risk Manager'],['set','gear','Settings']];
 return`<aside class="side"><div class="logo"><span class="lg"><svg viewBox="73 93 868 836" width="100%" height="100%"><path fill-rule="evenodd" fill="#0a2472" d="M73 93H941V929H73ZM155 170H808L600 373H155ZM155 452H562V851H418V586H155ZM155 665H338V851H155ZM645 438L854 230V851H645Z"/></svg></span><b data-a="rename" title="Klik untuk ganti nama" style="cursor:pointer">${esc(S.name||'Trading Journal')}</b><small>${esc(S.tag??'Plan. Execute. Improve.')}</small></div><nav class="nav">${N.map(n=>`<button data-a="nav" data-v="${n[0]}" class="${S.view===n[0]?'on':''}">${ic(n[1],18,n[0]==='dash')}${n[2]}</button>`).join('')}</nav><div class="promo">${ic('dia',26,1)}Trade Smart.<br>Grow Consistent.</div></aside>`}
 function topbar(){const a=A(),pr=[['month','Bulan ini'],['7','7 hari terakhir'],['30','30 hari terakhir'],['all','Semua waktu']];
-return`<div class="deco"><i style="right:70px;top:-10px;width:130px;height:130px"></i><i style="right:-40px;top:55px;width:110px;height:60px;opacity:.7"></i></div><div class="top"><div class="dw l"><button class="pill acc" data-a="menu" data-m="acc"><span>${ic('brief',16,1)}${esc(a.name)} • $${a.balance.toLocaleString('en-US')}</span>${ic('chev',14)}</button>${dd==='acc'?`<div class="menu">${S.accounts.map(x=>`<button data-a="acc" data-id="${x.id}" class="${x.id===a.id?'on':''}">${esc(x.name)} • $${x.balance.toLocaleString('en-US')}</button>`).join('')}<button data-a="addacc">+ Tambah akun</button></div>`:''}</div><div class="sp"></div>
+return`<div class="deco"><i style="right:70px;top:-10px;width:130px;height:130px"></i><i style="right:-40px;top:55px;width:110px;height:60px;opacity:.7"></i></div><div class="top"><div class="dw l"><button class="pill acc" data-a="menu" data-m="acc"><span>${ic('brief',16,1)}${esc(a.name)} • $${a.balance.toLocaleString('en-US')}</span>${ic('chev',14)}</button>${dd==='acc'?`<div class="menu">${S.accounts.map(x=>`<div class="mr"><button data-a="acc" data-id="${x.id}" class="${x.id===a.id?'on':''}">${esc(x.name)} • $${x.balance.toLocaleString('en-US')}</button>${S.accounts.length>1?`<button class="ic x" data-a="delacc" data-id="${x.id}" title="Hapus akun" aria-label="Hapus akun ${esc(x.name)}">${ic('trash',15)}</button>`:''}</div>`).join('')}<hr><button data-a="addacc">+ Tambah akun</button></div>`:''}</div><div class="sp"></div>
 <div class="dw"><button class="pill" data-a="menu" data-m="date">${ic('cal',16)}${rlabel()}${ic('chev',14)}</button>${dd==='date'?`<div class="menu">${pr.map(p=>`<button data-a="rg" data-k="${p[0]}" class="${S.rg.k===p[0]?'on':''}">${p[1]}</button>`).join('')}<label>Dari</label><input type="date" data-c="from" value="${S.rg.f||''}"><label>Sampai</label><input type="date" data-c="to" value="${S.rg.t||''}"></div>`:''}</div>
 <div class="theme"><button data-a="th" data-t="light" class="${S.theme==='light'?'on':''}">${ic('sun',16)}</button><button data-a="th" data-t="dark" class="mo ${S.theme==='dark'?'on':''}">${ic('moon',16)}</button></div></div>`}
 function dash(){const{cur,sc,sp}=ctx(),a=A(),h=new Date().getHours(),g=h<12?'Morning':h<18?'Afternoon':'Evening',pc=sc.base?sc.pnl/sc.base*100:0;
@@ -200,7 +201,7 @@ for(let i=0;i<5;i++){if(W<460&&i%2)continue;const t=st+(last-st)*i/4,px=L+(W-L-R
 const ln=pts.map(p=>x(p.t)+','+y(p.v)).join(' ');
 s+=`<polygon points="${x(pts[0].t)},${H-B} ${ln} ${x(pts[pts.length-1].t)},${H-B}" fill="url(#ea)"/><polyline points="${ln}" fill="none" stroke="var(--ac)" stroke-width="2.2" stroke-linejoin="round"/>`;
 pts.forEach((p,i)=>{if(i)s+=`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="2.6" fill="var(--ac)"><title>${dt(p.t)} — ${money(p.v)}</title></circle>`});
-const q=pts[pts.length-1],qx=x(q.t),qy=y(q.v),lb=money(q.v),bw=lb.length*7+18,bx=Math.min(qx-bw-14,W-bw-R);
+let q=pts[pts.length-1],qx=x(q.t),qy=y(q.v),lb=money(q.v),bw=lb.length*7+18,bx=qx-bw-14;if(bx<L+2)bx=Math.min(qx+14,W-bw-R);
 s+=`<circle cx="${qx}" cy="${qy}" r="5" fill="var(--ac)" stroke="var(--card)" stroke-width="2"/><rect x="${bx}" y="${Math.max(qy-18,14)-12}" width="${bw}" height="24" rx="6" fill="var(--card)" stroke="var(--mut)" stroke-opacity=".5"/><text x="${bx+bw/2}" y="${Math.max(qy-18,14)+4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--tx)">${lb}</text></svg>`;
 el.innerHTML=s}
 function filt(){return accT().reverse().filter(t=>(!tf.r||t.res===tf.r)&&(!tf.q||t.pair.toLowerCase().includes(tf.q.toLowerCase())))}
@@ -282,7 +283,7 @@ else if(a==='rename'){const n=prompt('Nama jurnal:',S.name||'Trading Journal');i
 else if(a==='acc')S.acc=id;
 else if(a==='addacc'){const n=prompt('Nama akun:');if(!n)return render();const b=parseFloat(prompt('Saldo awal (USD):','10000'));const x={id:'a'+Date.now(),name:n,balance:isNaN(b)?10000:b};S.accounts.push(x);S.acc=x.id}
 else if(a==='editacc'){const x=S.accounts.find(z=>z.id===id),n=prompt('Nama akun:',x.name);if(n)x.name=n;const b=parseFloat(prompt('Saldo awal (USD):',x.balance));if(!isNaN(b))x.balance=b}
-else if(a==='delacc'){if(confirm('Hapus akun beserta semua trade-nya?')){S.accounts=S.accounts.filter(z=>z.id!==id);S.trades=S.trades.filter(t=>t.acc!==id);S.acc=S.accounts[0].id}}
+else if(a==='delacc'){const x=S.accounts.find(z=>z.id===id);if(S.accounts.length<2)toast('Minimal harus ada 1 akun');else if(x&&confirm('Hapus akun "'+x.name+'" beserta semua trade-nya? Tidak bisa dibatalkan.')){S.accounts=S.accounts.filter(z=>z.id!==id);S.trades=S.trades.filter(t=>t.acc!==id);if(S.acc===id)S.acc=S.accounts[0].id;toast('Akun dihapus')}}
 else if(a==='rg'){S.rg={k:el.dataset.k};dd=null}
 else if(a==='th')S.theme=el.dataset.t;
 else if(a==='eq'){S.eq=el.dataset.t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===el));chart();return save()}
