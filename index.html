@@ -85,7 +85,7 @@ input:focus,select:focus{border-color:var(--ac)}
 select option{background:var(--card)}
 .seg{display:flex;background:linear-gradient(145deg,var(--cg),var(--inp));border-radius:6px;overflow:hidden;height:26px}.seg button{flex:1;font-weight:600;font-size:12px;color:var(--mut)}.seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:6px}
 .rb{display:flex;gap:4px;min-width:0}.rb button{flex:1;min-width:0;padding:0 2px;height:26px;border-radius:6px;font-size:12px;font-weight:600;background:linear-gradient(145deg,var(--cg),var(--inp));color:var(--mut)}
-.rb button.on[data-r=WIN]{background:rgba(34,197,94,.18);color:var(--gr)}.rb button.on[data-r=LOSS]{background:rgba(239,68,68,.18);color:var(--rd)}.rb button.on[data-r=BE]{background:var(--hi);color:var(--tx)}
+.rb button.on[data-r=WIN]{background:rgba(34,197,94,.18);color:var(--gr)}.rb button.on[data-r=LOSS]{background:rgba(239,68,68,.18);color:var(--rd)}.rb button.on[data-r=BE]{background:var(--hi);color:var(--tx)}.rb button.on[data-r=OPEN]{background:rgba(59,130,246,.18);color:#2563eb}[data-theme=dark] .rb button.on[data-r=OPEN]{color:#9db6ff}
 .lk{position:relative}.lk svg{position:absolute;left:8px;top:7px;color:var(--mut);width:14px;height:14px}.lk input{padding-left:28px}
 .btn{width:100%;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}.btn:hover{filter:brightness(1.1)}
 .btn.sm{width:auto;padding:0 10px;margin:0;height:26px;font-size:12px}
@@ -300,6 +300,7 @@ input,select{border-radius:10px}.seg,.seg button.on,.rb button{border-radius:10p
 .wdi small{font-size:11px;color:var(--mut)}
 .wdbar{height:6px;border-radius:6px;background:var(--inp);overflow:hidden;margin-top:5px}.wdbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f59e0b,#fbbf24)}
 @media(max-width:860px){.wdc{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding:10px 0}.wdi{padding:0 12px}.wdi:nth-child(odd){border-left:0}.wdv{font-size:17px}}
+#news .hxw.med .hxp{background:#ea580c}
 </style>
 </head>
 <body>
@@ -385,7 +386,7 @@ ${wdCard()}
 function qaForm(){const pairs=[...new Set(['XAUUSD','NQ','EURUSD','GBPUSD','BTCUSD','US30',...S.trades.map(t=>t.pair)])];
 return`<div class="card"><div class="hd" style="margin-bottom:6px">${ic('bolt',16,1)}${tr('Tambah Cepat')}</div><div class="fm" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0"><div><label>Pair</label><select id="q-pair">${pairs.map(p=>`<option>${esc(p)}</option>`).join('')}<option value="__new">${tr('+ Pair baru…')}</option></select></div><div><label>${tr('Arah')}</label><div class="seg" id="q-dir"><button data-a="dir" data-d="BUY" class="${qa.dir==='BUY'?'on':''}">BUY</button><button data-a="dir" data-d="SELL" class="${qa.dir==='SELL'?'on':''}">SELL</button></div></div></div>
 <div class="fm"><div><label>${tr('Harga Entry')}</label><input id="q-e" type="number" step="any" placeholder="2650.00"></div><div><label>Stop Loss</label><input id="q-sl" type="number" step="any" placeholder="2645.00"></div><div><label>Take Profit</label><input id="q-tp" type="number" step="any" placeholder="2660.00"></div>
-<div><label>${tr('Risiko (USD)')}</label><input id="q-r" type="number" step="any" value="${+(cap(A())*S.risk.pt/100).toFixed(2)}"></div><div><label>Setup</label><select id="q-s">${S.setups.map(s=>`<option>${esc(s.n)}</option>`).join('')}<option value="__new">${tr('+ Setup baru…')}</option></select></div><div><label>${tr('Hasil')}</label><div class="rb" id="q-res">${['WIN','LOSS','BE'].map(r=>`<button data-a="res" data-r="${r}" class="${qa.res===r?'on':''}">${r}</button>`).join('')}</div></div>
+<div><label>${tr('Risiko (USD)')}</label><input id="q-r" type="number" step="any" value="${+(cap(A())*S.risk.pt/100).toFixed(2)}"></div><div><label>Setup</label><select id="q-s">${S.setups.map(s=>`<option>${esc(s.n)}</option>`).join('')}<option value="__new">${tr('+ Setup baru…')}</option></select></div><div><label>${tr('Hasil')}</label><div class="rb" id="q-res">${['WIN','LOSS','BE','OPEN'].map(r=>`<button data-a="res" data-r="${r}" class="${qa.res===r?'on':''}">${r}</button>`).join('')}</div></div>
 <div class="w"><label>${tr('Link TradingView (opsional)')}</label><div class="lk">${ic('link',14)}<input id="q-l" placeholder="https://www.tradingview.com/chart/..."></div></div></div><button class="btn" data-a="save">${ic('plus',14)}${tr('Simpan Trade')}</button></div>`}
 function chart(){const el=$('#eq');if(!el)return;const W=el.clientWidth||600,H=150,L=56,R=24,T=18,B=30,all=accT().filter(t=>t.res!=='OPEN');
 const last=Math.max(all.length?all[all.length-1].ts:0,...FL().map(f=>f.ts))||Date.now(),days={'7D':7,'1M':30,'3M':90,'1Y':365}[S.eq];let st=days?last-days*DAY:(all[0]?all[0].ts-DAY:last-DAY);
@@ -543,8 +544,9 @@ const HRE=/\b(NFP|non-?farm|FOMC|CPI|rate decision|interest rate decision|Fed (h
 const hiFmt=s=>{const a=Math.abs(Math.round(s)),h=Math.floor(a/3600),m=Math.floor(a%3600/60),r=a%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(r):p(m)+':'+p(r)};
 const HDEMO=location.hash==='#demo-hi'?Date.now()+6e5:0;
 function hiPick(){const now=Date.now(),L=lang()==='en',ev=HDEMO?HI.ev.concat([{t:'Non-Farm Payrolls (demo)',c:'USD',ts:HDEMO}]):HI.ev;let b=null,nx=null;
-for(const e of ev){const d=(e.ts-now)/1e3;if(d<=7200&&d>=-30){if(!b||d<b.d)b={e,d}}else if(d>7200&&(!nx||e.ts<nx.ts))nx=e}
-if(b)return{st:'live',k:'c'+b.e.ts+b.e.t,t:(b.e.c?b.e.c+' · ':'')+b.e.t,d:b.d,l:''};
+let up=null,rl=null;for(const e of ev){const d=(e.ts-now)/1e3;if(d>18000){if(!nx||e.ts<nx.ts)nx=e}else if(d>0){if(!up||d<up.d)up={e,d}}else if(d>=-30){if(!rl||d>rl.d)rl={e,d}}}
+b=rl||up;
+if(b)return{st:'live',k:'c'+b.e.ts+b.e.t,t:(b.e.c?b.e.c+' · ':'')+b.e.t,d:b.d,m:b.e.m,l:''};
 for(const it of NW.items)if(it.p&&now-it.p<=18e5&&HRE.test(it.t))return{st:'news',k:'n'+it.t,t:it.t,d:null,l:it.l};
 if(nx)return{st:'next',k:'x'+nx.ts+nx.t,t:(nx.c?nx.c+' · ':'')+nx.t,ts:nx.ts,l:''};
 return{st:'none',k:'z',t:L?'No events yet':'Belum ada jadwal',l:''}}
@@ -555,17 +557,17 @@ const hp=document.createElement('span'),dt=document.createElement('i'),hl=docume
 hp.className='hxp';dt.className='hxd';hl.className='hxl';hc.className='hxc';h2.className='hxt';h2.textContent=a.t;h2.title=a.t;el.title=a.t;hp.append(dt,hl,hc);el.append(hp,h2);box.appendChild(el)}
 const W=n=>({set textContent(t){if(n.textContent!==t)n.textContent=t}}),hl=W(el.querySelector('.hxl')),hc=W(el.querySelector('.hxc'));
 if(a.st==='news'){hl.textContent=L?'HIGH IMPACT NEWS':'BERITA HIGH IMPACT';hc.textContent=''}
-else if(a.st==='live'&&a.d>0){hl.textContent='HIGH IMPACT';hc.textContent=hiFmt(a.d)}
+else if(a.st==='live'&&a.d>0){hl.textContent=a.m?'MED IMPACT':'HIGH IMPACT';hc.textContent=hiFmt(a.d)}
 else if(a.st==='live'){hl.textContent=L?'RELEASED':'RILIS';hc.textContent='+'+hiFmt(a.d)}
 else if(a.st==='next'){const w=new Date(a.ts),hm=w.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),same=w.toDateString()===new Date().toDateString();hl.textContent=L?'NEXT':'BERIKUTNYA';hc.textContent=(same?'':w.toLocaleDateString(L?'en-US':'id-ID',{weekday:'short'})+' ')+hm}
 else{hl.textContent='HIGH IMPACT';hc.textContent=''}
-el.classList.toggle('calm',a.st==='next'||a.st==='none');
+el.classList.toggle('calm',a.st==='next'||a.st==='none');el.classList.toggle('med',!!a.m);
 el.classList.toggle('fast',a.st==='news'||(a.st==='live'&&a.d<=300))}
 async function hiLoad(){let ev=[],ok=false;
 const US=['https://nfs.faireconomy.media/ff_calendar_thisweek.json','https://nfs.faireconomy.media/ff_calendar_nextweek.json'];
 for(const u of US){let j=null;try{j=await(await ftc(u)).json()}catch(e){try{j=JSON.parse(await(await ftc('https://api.allorigins.win/raw?url='+encodeURIComponent(u))).text())}catch(e2){}}
-if(Array.isArray(j)){ok=true;j.forEach(x=>{if(x&&x.impact==='High'){const ts=Date.parse(x.date);if(ts)ev.push({t:String(x.title||''),c:String(x.country||''),ts})}})}}
-if(ok){HI.ev=ev;HI.ok=Date.now();try{localStorage.setItem(HK,JSON.stringify({ts:HI.ok,ev}))}catch(e){}}
+if(Array.isArray(j)){ok=true;j.forEach(x=>{if(x&&(x.impact==='High'||x.impact==='Medium')){const ts=Date.parse(x.date);if(ts)ev.push({t:String(x.title||''),c:String(x.country||''),ts,m:x.impact==='Medium'?1:0})}})}}
+if(ok){ev.sort((a,b)=>a.ts-b.ts||a.m-b.m);HI.ev=ev;HI.ok=Date.now();try{localStorage.setItem(HK,JSON.stringify({ts:HI.ok,ev}))}catch(e){}}
 hiPaint();setTimeout(hiLoad,ok?6e5:6e4)}
 const nAgo=ts=>{if(!ts)return'';const m=Math.max(0,Math.round((Date.now()-ts)/6e4)),L=lang()==='en';return m<1?(L?'just now':'baru saja'):m<60?m+(L?' min ago':' menit lalu'):m<1440?Math.floor(m/60)+(L?'h ago':' jam lalu'):Math.floor(m/1440)+(L?'d ago':' hari lalu')};
 const nTxt=h=>(new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim();
