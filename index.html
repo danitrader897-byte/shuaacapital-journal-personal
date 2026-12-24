@@ -354,8 +354,10 @@ function spark(v,c){const W=150,H=62;if(v.length<2)v=[0,0];const mn=Math.min(...
 const pts=v.map((y,i)=>[i/(v.length-1)*W,H-6-(y-mn)/rg*(H-18)]),ln=pts.map(p=>p.join(',')).join(' '),id='g'+c.slice(1);
 return`<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${ln} ${W},${H}" fill="url(#${id})"/><polyline points="${ln}" fill="none" stroke="${c}" stroke-width="1.6"/></svg>`}
 const dl=(v,t,suf)=>`<div class="kd ${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${t||((v>=0?'+':'')+v.toFixed(2)+(suf||''))}</div>`;
-const row=(t,full)=>{const p=pl(t),r=rr(t),lk=/^https?:\/\//.test(t.link);return`<tr><td${full?' data-a="date" data-id="'+t.id+'" style="cursor:pointer" title="'+tr('Klik untuk ubah tanggal')+'"':''}>${full?md(t.ts)+'<span class="tm">, '+dt(t.ts).split(', ')[1]+'</span>':md(t.ts)}</td><td>${esc(t.pair)}</td>${full?'<td class="c-x">'+esc(t.setup)+'</td>':''}<td><span class="b ${t.dir}">${t.dir}</span></td>${full?`<td>${num(t.entry)}</td><td class="c-x">${num(t.sl)}</td><td class="c-x">${num(t.tp)}</td>`:''}<td>${full?`<select data-c="res" data-id="${t.id}">${['WIN','LOSS','BE','OPEN'].map(x=>`<option${x===t.res?' selected':''}>${x}</option>`).join('')}</select>`:`<span class="b ${t.res}">${t.res}</span>`}</td><td class="${p>0?'up':p<0?'dn':''}" style="font-weight:600">${t.res==='OPEN'?'—':money(p,1)}</td><td${full?' class="c-x"':''}>1:${r.toFixed(1)}</td>${full?`<td class="c-x">${lk?`<a class="ic" href="${esc(t.link)}" target="_blank" rel="noopener">${ic('ext',14)}</a>`:'<span class="ic" style="opacity:.25">'+ic('ext',14)+'</span>'}</td><td><button class="ic x" data-a="del" data-id="${t.id}">${ic('trash',14)}</button></td>`:''}</tr>`};
-const head=f=>f?`<tr><th>${tr('Tanggal')}</th><th>Pair</th><th class="c-x">Setup</th><th>${tr('Arah')}</th><th>Entry</th><th class="c-x">SL</th><th class="c-x">TP</th><th>${tr('Hasil')}</th><th>P&amp;L</th><th class="c-x">RR</th><th class="c-x"></th><th></th></tr>`:`<tr><th>${tr('Tanggal')}</th><th>Pair</th><th>${tr('Arah')}</th><th>${tr('Hasil')}</th><th>P&amp;L</th><th>RR</th></tr>`;
+const fixUrl=u=>{u=String(u||'').trim();const m=u.match(/https?:\/\/\S+/i);return m?m[0]:/^(www\.)?tradingview\.com\//i.test(u)?'https://'+u:''};
+const tvCell=t=>[['link','Before'],['link2','After']].map(([k,n])=>{const u=fixUrl(t[k]),b=(x,txt)=>`<button type="button" data-a="lnk" data-k="${k}" data-id="${t.id}" style="background:none;border:1px dashed currentColor;border-radius:6px;padding:2px 6px;font-size:11px;color:var(--mut);cursor:pointer" title="${x}">${txt}</button>`;return`<div style="display:flex;gap:4px;margin:2px 0;white-space:nowrap">${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:11px;font-weight:600">${n} ↗</a>${b('Edit '+n,'✎')}`:b('Add '+n,'+ '+n)}</div>`}).join('');
+const row=(t,full)=>{const p=pl(t),r=rr(t);return`<tr><td${full?' data-a="date" data-id="'+t.id+'" style="cursor:pointer" title="'+tr('Klik untuk ubah tanggal')+'"':''}>${full?md(t.ts)+'<span class="tm">, '+dt(t.ts).split(', ')[1]+'</span>':md(t.ts)}</td><td>${esc(t.pair)}</td>${full?'<td class="c-x">'+esc(t.setup)+'</td>':''}<td><span class="b ${t.dir}">${t.dir}</span></td>${full?`<td>${num(t.entry)}</td><td class="c-x">${num(t.sl)}</td><td class="c-x">${num(t.tp)}</td>`:''}<td>${full?`<select data-c="res" data-id="${t.id}">${['WIN','LOSS','BE','OPEN'].map(x=>`<option${x===t.res?' selected':''}>${x}</option>`).join('')}</select>`:`<span class="b ${t.res}">${t.res}</span>`}</td><td class="${p>0?'up':p<0?'dn':''}" style="font-weight:600">${t.res==='OPEN'?'—':money(p,1)}</td><td${full?' class="c-x"':''}>1:${r.toFixed(1)}</td>${full?`<td>${tvCell(t)}</td><td><button class="ic x" data-a="del" data-id="${t.id}">${ic('trash',14)}</button></td>`:''}</tr>`};
+const head=f=>f?`<tr><th>${tr('Tanggal')}</th><th>Pair</th><th class="c-x">Setup</th><th>${tr('Arah')}</th><th>Entry</th><th class="c-x">SL</th><th class="c-x">TP</th><th>${tr('Hasil')}</th><th>P&amp;L</th><th class="c-x">RR</th><th>Chart</th><th></th></tr>`:`<tr><th>${tr('Tanggal')}</th><th>Pair</th><th>${tr('Arah')}</th><th>${tr('Hasil')}</th><th>P&amp;L</th><th>RR</th></tr>`;
 const ltHtml=()=>{const td=iso(Date.now()),L=accT().filter(t=>iso(t.ts)===td),p=L.filter(t=>t.res!=='OPEN').reduce((a,t)=>a+pl(t),0),ab=Math.abs(p),v=(p<0?'-':p>0?'+':'')+'$'+(ab>=1000?(ab/1000).toFixed(1)+'k':ab.toFixed(0));return`<small class="lb">${tr('Hari ini')}</small><span class="lp lv ${p>0?'pu':p<0?'pd':''}" title="${money(p,1)}">${v}</span><small>${tr('{0} trade',L.length)}</small>`};
 function side(){const N={dash:['home','Dasbor'],jour:['list','Jurnal Trade'],ana:['bars','Analitik'],cal:['cal','Kalender'],play:['book','Strategi'],risk:['shield','Manajemen Risiko'],set:['gear','Pengaturan']},GR=[['Utama',['dash','jour']],['Analisis',['ana','cal']],['Sistem',['play','risk','set']]];
 return`<aside class="side${S.sbc?' sbc':''}"><div class="logo${DM()?' dk':''}"><span class="lg"><svg viewBox="73 93 868 836" width="100%" height="100%"><path fill-rule="evenodd" fill="#0a2472" d="M73 93H941V929H73ZM155 170H808L600 373H155ZM155 452H562V851H418V586H155ZM155 665H338V851H155ZM645 438L854 230V851H645Z"/></svg></span>${DM()?'':`<div class="lt">${ltHtml()}</div><div class="nw" id="news"></div>`}<b data-a="rename" title="${tr('Klik untuk ganti nama')}" style="cursor:pointer">${esc(nm())}</b></div><nav class="nav">${GR.map(g=>`<div class="ng">${tr(g[0])}</div>`+g[1].map(k=>`<button data-a="nav" data-v="${k}" title="${tr(N[k][1])}" class="${S.view===k?'on':''}">${ic(N[k][0],18,k==='dash')}<span>${tr(N[k][1])}</span></button>`).join('')).join('')}</nav><div class="promo">${ic('dia',26,1)}${tr('Trading cerdas.')}<br>${tr('Tumbuh konsisten.')}</div><button class="sbt" data-a="sbtog" title="${tr('Ciutkan')}">${ic(S.sbc?'cr':'cl',16)}<span>${tr('Ciutkan')}</span></button></aside>`}
@@ -503,12 +505,13 @@ else if(a==='res'){qa.res=qa.res===el.dataset.r?null:el.dataset.r;document.query
 else if(a==='save'){const g=i=>$('#'+i).value,v=['q-e','q-sl','q-tp','q-r'].map(i=>parseFloat(g(i)));
 if(v.some(isNaN)||v[3]<=0)return toast(tr('Isi Entry, SL, TP, dan Risiko dengan angka valid'));if(v[0]===v[1])return toast(tr('Entry dan Stop Loss tidak boleh sama'));
 let pair=g('q-pair');if(pair==='__new'){pair=(prompt(tr('Nama pair:'))||'').toUpperCase().trim();if(!pair)return}
-const l=g('q-l').trim();S.trades.push({id:Math.random().toString(36).slice(2),acc:A().id,ts:Date.now(),pair,dir:qa.dir,entry:v[0],sl:v[1],tp:v[2],risk:v[3],setup:g('q-s')==='__new'?'-':g('q-s'),res:qa.res||'OPEN',link:l});toast(tr('Trade disimpan'))}
+const l=fixUrl(g('q-l'));if(g('q-l').trim()&&!l)return toast('Link tidak valid');S.trades.push({id:Math.random().toString(36).slice(2),acc:A().id,ts:Date.now(),pair,dir:qa.dir,entry:v[0],sl:v[1],tp:v[2],risk:v[3],setup:g('q-s')==='__new'?'-':g('q-s'),res:qa.res||'OPEN',link:l});toast(tr('Trade disimpan'))}
 else if(a==='sbtog')S.sbc=!S.sbc;
 else if(a==='nwtog')S.nwc=!S.nwc;
 else if(a==='pdf')return pdf();
 else if(a==='pdfa')return pdfa();
 else if(a==='del'){if(confirm(tr('Hapus trade ini?')))S.trades=S.trades.filter(t=>t.id!==id)}
+else if(a==='lnk'){const t=S.trades.find(z=>z.id===id),k=el.dataset.k,v=prompt('Link TradingView '+(k==='link'?'Before':'After')+':',t[k]||'');if(v===null)return;const u=fixUrl(v);if(v.trim()&&!u)return toast('Link tidak valid');t[k]=u}
 else if(a==='date'){const t=S.trades.find(z=>z.id===id),d=new Date(t.ts),v=prompt(tr('Tanggal & jam (YYYY-MM-DD HH:MM):'),iso(t.ts)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));const x=v&&new Date(v.replace(' ','T'));if(x&&!isNaN(x))t.ts=x.getTime()}
 else if(a==='cm')cm=new Date(cm.getFullYear(),cm.getMonth()+ +el.dataset.d,1);
 else if(a==='addsetup'){const n=$('#p-n').value.trim();if(!n)return toast(tr('Isi nama setup'));S.setups.push({n,d:$('#p-d').value.trim()})}
@@ -765,6 +768,34 @@ ${it(ic('plus',13)+tr('Total Setoran'),money(td),D.length?tr('{0}x setor',D.leng
 <div class="wdi"><span class="wdk">${ic('trend',13)}${tr('Profit Ditarik')}</span><b class="wdv">${pct.toFixed(0)}%</b><div class="wdbar"><i style="width:${pct}%"></i></div></div></div>`}
 
 render();
+</script>
+<script>
+(()=>{const HASH='3798c23c82fa95b6b758820acd5185d71d595cef9e7568855ef20bcf58ec66ae';
+const K='jurnal_akses';
+const o=document.createElement('div');
+o.id='gate';
+o.innerHTML=`<style>
+#gate{position:fixed;inset:0;z-index:2147483647;display:flex;overflow:auto;padding:32px;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='73 93 868 836'%3E%3Cpath fill='%232b55c8' fill-opacity='.3' fill-rule='evenodd' d='M73 93H941V929H73ZM155 170H808L600 373H155ZM155 452H562V851H418V586H155ZM155 665H338V851H155ZM645 438L854 230V851H645Z'/%3E%3C/svg%3E") center/min(92vw,440px) no-repeat;color:#fff;font-family:system-ui,sans-serif}
+#gate .g{width:100%;max-width:300px;margin:auto;text-align:center}
+#gate h1{margin:0 0 40px;font-size:52px;font-weight:800;letter-spacing:10px;text-indent:10px}
+#gate small{display:block;margin-top:6px;font-size:15px;font-weight:400;letter-spacing:9px;text-indent:9px;color:#aaa}
+#gate input,#gate button{box-sizing:border-box;width:100%;padding:14px;font-size:16px;border-radius:8px}
+#gate input{background:rgba(0,0,0,.7);border:1px solid #444;color:#fff;text-align:center;letter-spacing:3px}
+#gate input:focus{outline:0;border-color:#fff}
+#gate button{margin-top:12px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer}
+#gate p{min-height:20px;color:#ff7a85;font-size:14px}
+</style><div class="g"><h1>SHUAA<small>JOURNAL</small></h1><input aria-label="Kode akses" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Kode akses"><button>Masuk</button><p role="alert"></p></div>`;
+document.body.appendChild(o);
+const app=[...document.body.children].filter(e=>e!==o);app.forEach(e=>e.inert=true);
+const i=o.querySelector('input'),m=o.querySelector('p');
+const ok=async c=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.toUpperCase().replace(/[^A-Z0-9]/g,'')));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===HASH};
+const open=()=>{app.forEach(e=>e.inert=false);o.remove()};
+const tryCode=async(c,show)=>{try{if(await ok(c)){try{localStorage.setItem(K,c)}catch(e){}open()}else if(show)m.textContent='Kode salah'}catch(e){m.textContent='Buka lewat https atau Chrome terbaru'}};
+o.querySelector('button').onclick=()=>tryCode(i.value,true);
+i.oninput=()=>{const v=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,9);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;m.textContent=''};
+i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')tryCode(i.value,true)};
+let c='';try{c=localStorage.getItem(K)||''}catch(e){}if(c)tryCode(c);
+})();
 </script>
 </body>
 </html>
